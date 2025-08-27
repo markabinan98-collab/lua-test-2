@@ -1,0 +1,86 @@
+-- Place this LocalScript inside StarterGui
+
+-- Create ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "LoadingScreen"
+screenGui.IgnoreGuiInset = true
+screenGui.ResetOnSpawn = false
+screenGui.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
+
+-- Background
+local background = Instance.new("Frame")
+background.Size = UDim2.new(1,0,1,0)
+background.Position = UDim2.new(0,0,0,0)
+background.BackgroundColor3 = Color3.fromRGB(34,139,34) -- Green garden theme
+background.Parent = screenGui
+
+-- Title Text
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,0.2,0)
+title.Position = UDim2.new(0,0,0.15,0)
+title.Text = "🌱 Grow a Garden 🌱"
+title.Font = Enum.Font.FredokaOne
+title.TextSize = 48
+title.TextColor3 = Color3.fromRGB(255,255,255)
+title.BackgroundTransparency = 1
+title.Parent = background
+
+-- Loading Text
+local loadingText = Instance.new("TextLabel")
+loadingText.Size = UDim2.new(1,0,0.1,0)
+loadingText.Position = UDim2.new(0,0,0.4,0)
+loadingText.Text = "Loading"
+loadingText.Font = Enum.Font.FredokaOne
+loadingText.TextSize = 32
+loadingText.TextColor3 = Color3.fromRGB(255,255,255)
+loadingText.BackgroundTransparency = 1
+loadingText.Parent = background
+
+-- Progress Bar Container
+local barFrame = Instance.new("Frame")
+barFrame.Size = UDim2.new(0.6,0,0.05,0)
+barFrame.Position = UDim2.new(0.2,0,0.55,0)
+barFrame.BackgroundColor3 = Color3.fromRGB(200,200,200)
+barFrame.BorderSizePixel = 0
+barFrame.Parent = background
+
+-- Progress Bar
+local barFill = Instance.new("Frame")
+barFill.Size = UDim2.new(0,0,1,0)
+barFill.Position = UDim2.new(0,0,0,0)
+barFill.BackgroundColor3 = Color3.fromRGB(50,205,50) -- Lime green fill
+barFill.BorderSizePixel = 0
+barFill.Parent = barFrame
+
+-- Animate Loading Dots + Progress
+task.spawn(function()
+	local dotCount = 0
+	for i = 1,100 do
+		-- Animate dots
+		dotCount = (dotCount % 3) + 1
+		loadingText.Text = "Loading" .. string.rep(".", dotCount)
+		
+		-- Animate progress bar
+		barFill:TweenSize(
+			UDim2.new(i/100,0,1,0),
+			Enum.EasingDirection.Out,
+			Enum.EasingStyle.Sine,
+			0.05,
+			true
+		)
+		
+		task.wait(0.05)
+	end
+	
+	-- Fade out when finished
+	for t = 1,30 do
+		background.BackgroundTransparency = t/30
+		title.TextTransparency = t/30
+		loadingText.TextTransparency = t/30
+		barFrame.BackgroundTransparency = t/30
+		barFill.BackgroundTransparency = t/30
+		task.wait(0.05)
+	end
+	
+	screenGui:Destroy()
+end)
